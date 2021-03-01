@@ -50,7 +50,7 @@ TrustedForm.default.createCertificate(consentText: "Your consent text here...") 
 ``` 
 
 7. Add `TrustedFormView` to the last step of your form, either by code or in the storyboard/xib by setting `Custom Class`:
-/Users/rafallukaszewski/Downloads/custom-class.png
+https://user-images.githubusercontent.com/79461692/109548668-391cb880-7acd-11eb-88a6-7ad3aa0d40d0.png
 
 8. Initialize `TrustedFormView` with the certificate:
 ```
