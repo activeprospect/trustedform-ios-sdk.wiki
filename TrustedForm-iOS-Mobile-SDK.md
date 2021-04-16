@@ -50,8 +50,7 @@ TrustedForm.default.createCertificate(consentText: "Your consent text here...") 
 ``` 
 
 7. Add `TrustedFormView` to the last step of your form, either by code or in the storyboard/xib by setting `Custom Class`:
-![](https://user-images.githubusercontent.com/79461692/109548668-391cb880-7acd-11eb-88a6-7ad3aa0d40d0.png)
-
+![image.png](https://user-images.githubusercontent.com/79461692/109548668-391cb880-7acd-11eb-88a6-7ad3aa0d40d0.png)
 8. Initialize `TrustedFormView` with the certificate:
 ```
 self?.trustedFormView.initialize(with: certificate)
@@ -82,9 +81,11 @@ Screenshots are taken automatically:
 * When the user has ticked/unticked the consent checkbox
 * When the user has pressed the submit button
 
-## TrustedFormView Events
+---
 
-The TrustedFormView automatically records the following user interactions and documents them on the `Certificate`:
+# TrustedFormView Events
+
+The SDK automatically records the following interactions with the TrustedFormView (and adds them to the `Certificate`):
 
 | Event | Description |
 |--|--|
@@ -92,6 +93,69 @@ The TrustedFormView automatically records the following user interactions and do
 | opt-out | Recorded every time the consent checkbox is unchecked. |
 | form-submitted | Recorded when the form is submitted. |
 
+---
+
+# Automatic tracking of form interaction
+
+TrustedForm Mobile SDK tracks user activity on a selected form. We identify following user actions:
+
+| User Action | Parameters Logged |
+|--|--|
+| [tap](#trustedform.tap)| `x` position, `y` position, tapped controls `id` |
+| [focus](#trustedform.focus)| focused controls `id`|
+| [input changed](#trustedform.input-changed) | `id` of the control, new `value` |
+
+### trustedform.tap
+
+After user taps on an interactive view, e.g. a button - an event is sent with view's `id` and touch `x,y` position on screen.
+
+### trustedform.focus
+
+After focus is switched to a different control, an event is sent with view's `id`.
+
+### trustedform.input-changed
+
+When user edits control's content, e.g. text field input - an event is sent with control's `id` and the new value.
+
+## Additional events
+| Event | Details |
+|--|--|
+| `Consent visible` | recorded when consent language becomes visible to the user |
+| `Consent hidden` | recorded when consent language disappears from the users view |
+
+## Configuring TrustedForm events tracking
+To enable tracking you'll need to specify a `Certificate` that the events should be tracked for. We've provided the `startTracking` method for this purpose. `startTracking` is meant to be invoked when a form is presented to the user. To disable tracking `stopTracking` method should be invoked, usually after user's interaction with the form is finished and it's no longer visible.
+
+Here's an example of basic tracking setup:
+
+```
+class DemoViewController: UIViewController {
+    
+    private var certificate: Certificate? = nil
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        TrustedForm.default.createCertificate(consentText: "consent text...") { [weak self] (result) in
+            switch result {
+            case let .success(certificate):
+                self?.certificate = certificate
+                
+                TrustedForm.default.startTracking(for: certificate)
+            case .failure(_):
+                break
+            }
+        }
+    }
+
+    private func formSubmitted() {
+        if let certificate = self.certificate {
+            TrustedForm.default.stopTracking(for: certificate)
+        }
+    }
+}
+
+```
 ---
 
 # TrustedForm.default Singleton
