@@ -94,7 +94,15 @@ Screenshots are taken automatically:
 * When the user has ticked/unticked the consent checkbox
 * When the user has pressed the submit button
 
----
+## TrustedFormView Methods and Fields
+
+| Method/Field | Description |
+|--|--|
+| `initialize(with: Certificate)` | `initialize` is used to assign a certificate object to `TrustedFormView`. Consent text that is shown on widget is taken from this `Certificate`. |
+| `isCheckboxOn: Bool` | Current state of the checkbox (checked/unchecked). Read only. |
+| `isCheckboxRequired: Bool` | `isCheckboxRequired` can be used to display/hide the optional consent checkbox. The consent checkbox embedded in the `TrustedFormView` is visible by default. When the checkbox is visible, `Submit` button will appear in a disabled state, and the user will not be able to submit the form until they opt in by ticking the consent checkbox. If explicit opt-in is not required from the user, you can hide the consent checkbox and prevent it from blocking the `Submit` button by setting `isCheckboxRequired` to `false`. |
+| `isSubmitEnabled: Bool` | `isSubmitEnabled` can be used by app developers to disable the `Submit` button, e. g. when a form is not filled with valid values yet. |
+| `delegate: TrustedFormViewDelegate` | A delegate with one method: `submitTapped` - used to observe `Submit` button's `tap` event. |
 
 # TrustedFormView Events
 
@@ -197,13 +205,13 @@ Several customization options are available for TrustedFormView to allow develop
 
 | Property | Description |
 |--|--|
-| consentBackgroundColor | Changes the color of consent background (1) |
-| consentTextColor | Changes the color of consent text (3) |
-| consentBorderColor | Changes the color of the border around consent text (1) |
-| submitButtonColor | Changes the background color of the main button (4) |
-| submitButtonDisabledColor | Changes the color for main button's disabled state (4) |
-| submitButtonTitleColor | Changes the color of main button's text (5) |
-| submitButtonTitle | Changes main button's label (5) |
+| `consentBackgroundColor` | Changes the color of consent background (1) |
+| `consentTextColor` | Changes the color of consent text (3) |
+| `consentBorderColor` | Changes the color of the border around consent text (1) |
+| `submitButtonColor` | Changes the background color of the main button (4) |
+| `submitButtonDisabledColor` | Changes the color for main button's disabled state (4) |
+| `submitButtonTitleColor` | Changes the color of main button's text (5) |
+| `submitButtonTitle` | Changes main button's label (5) |
 
 ## Example
 Below you can find an example of fully customized widget:
