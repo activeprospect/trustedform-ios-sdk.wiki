@@ -165,3 +165,53 @@ class DemoViewController: UIViewController {
 | configure(appId:) | Initialization method for the SDK, we recommend to invoke it in `application(_, didFinishLaunchingWithOptions:)` method of `AppDelegate`. |
 | createCertificate(consentText:) | Initialize a new, empty `Certificate` -   it's required for all other methods of the SDK. |
 | addScreenshot(to:)| Take a screenshot of the user's viewport and attach it to a `Certificate`. Screenshots will be removed from the user’s device after they have been sent over the API. |
+
+# TrustedFormView Customization 
+
+Several customization options are available for TrustedFormView to allow developers to adjust it's look to the color scheme of their apps.
+
+## TrustedFormView Anatomy
+
+![TrustedFormWidgetAnatomy](https://user-images.githubusercontent.com/79461692/138515117-f1376bd2-3408-4545-afdf-5fd062be677b.png)
+
+1. Consent Background
+2. Consent Checkbox
+3. Consent Text
+5. Submit Button
+6. Submit Button Text
+
+## Customizable properties
+
+| Property | Description |
+|--|--|
+| consentBackgroundColor | Changes the color of consent background (1) |
+| consentTextColor | Changes the color of consent text (3) |
+| consentBorderColor | Changes the color of the border around consent text (1) |
+| submitButtonColor | Changes the background color of the main button (4) |
+| submitButtonDisabledColor | Changes the color for main button's disabled state (4) |
+| submitButtonTitleColor | Changes the color of main button's text (5) |
+| submitButtonTitle | Changes main button's label (5) |
+
+## Example
+Below you can find an example of fully customized widget:
+
+```         
+trustedFormWidget.consentBackgroundColor = UIColor.white
+trustedFormWidget.consentTextColor = UIColor.black
+trustedFormWidget.consentBorderColor = UIColor.black
+trustedFormWidget.submitButtonColor = UIColor.black
+trustedFormWidget.submitButtonDisabledColor = UIColor.green
+trustedFormWidget.submitButtonTitleColor = UIColor.white
+trustedFormWidget.submitButtonTitle = "Ok"
+```
+
+## Limitations
+In order to prevent un-readable text and low contrast color compositions library tries to sanitize provided custom colors by calculating contrast difference between them. They are checked within two separate groups:
+1. Consent text color and consent background color
+2. "Submit" button text color and "Submit" button background color
+
+Contrast ratio greater than <b>4.0</b> is required. If it's lower than that widget falls back to default colors.
+You can check contrast ratio between two colors using this page: https://contrast-ratio.com.
+
+---
+
