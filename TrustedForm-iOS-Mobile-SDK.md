@@ -29,14 +29,19 @@ end
 4. Run `pod repo update`.
 5. Run `pod install`.
 
-6. Create a certificate on the first step of your form, you'll need it for all SDK methods and `TrustedFormView`:
+6. SDK has to be initialized using `.configure(appId:accessToken:)` method, preferably in the app's `AppDelegate.application(_:didFinishLaunchingWithOptions:)` method.
+```
+TrustedForm.default.configure(appId: "com.activeprospect.app", accessToken: "your TrustedForm token goes here")
+```
 
-6.1. Import TrustedForm module:
+7. Create a certificate on the first step of your form, you'll need it for all SDK methods and `TrustedFormView`:
+
+7.1. Import TrustedForm module:
 ```
 import TrustedForm
 ```
 
-6.2. Send the certificate request, e. g.:
+7.2. Send the certificate request, e. g.:
 
 ```
 TrustedForm.default.createCertificate(consentText: "Your consent text here...") { [weak self] (result) in
@@ -49,15 +54,15 @@ TrustedForm.default.createCertificate(consentText: "Your consent text here...") 
         }
 ``` 
 
-7. Add `TrustedFormView` to the last step of your form, either by code or in the storyboard/xib by setting `Custom Class`:
+8. Add `TrustedFormView` to the last step of your form, either by code or in the storyboard/xib by setting `Custom Class`:
 ![image.png](https://user-images.githubusercontent.com/79461692/109548668-391cb880-7acd-11eb-88a6-7ad3aa0d40d0.png)
-8. Initialize `TrustedFormView` with the certificate:
+9. Initialize `TrustedFormView` with the certificate:
 ```
 self?.trustedFormView.initialize(with: certificate)
 ```
 After successful initialization `TrustedFormView` will display "consent text" you provided when creating the certificate.
 
-9. That's it for the basic usage!
+10. That's it for the basic usage!
 
 ## Specifying sensitive fields
 If a field in the form may contain sensitive data, you can use `isSensitive` extension for `UIView` provided by the library. It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK.
