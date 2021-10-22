@@ -59,6 +59,14 @@ After successful initialization `TrustedFormView` will display "consent text" yo
 
 9. That's it for the basic usage!
 
+## Specifying sensitive fields
+If a field in the form may contain sensitive data, you can use `isSensitive` extension for `UIView` provided by the library. It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK.
+
+Example usage:
+```
+emailTextField.isSensitive = false
+```
+
 ---
 
 # TrustedFormView Class
