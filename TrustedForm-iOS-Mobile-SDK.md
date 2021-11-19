@@ -212,6 +212,12 @@ Several customization options are available for TrustedFormView to allow develop
 | `submitButtonDisabledColor` | Changes the color for main button's disabled state (4) |
 | `submitButtonTitleColor` | Changes the color of main button's text (5) |
 | `submitButtonTitle` | Changes main button's label (5) |
+| `submitButtonFont` | Changes the font of main button's label (5) |
+| `submitButtonCornerRadius` | Changes the corner radius of main button (4) |
+| `submitButtonHeight` | Changes the height of main button (4) |
+| `consentTextFont` | Changes the font of consent text (3) |
+| `consentTextPosition` | Changes the position of Consent view (1) in relation to Submit Button (4). |
+| `isConsentBorderVisible` | Changes the visibility of Consent view (1) border. |
 
 ## Example
 Below you can find an example of fully customized widget:
@@ -224,6 +230,12 @@ trustedFormWidget.submitButtonColor = UIColor.black
 trustedFormWidget.submitButtonDisabledColor = UIColor.green
 trustedFormWidget.submitButtonTitleColor = UIColor.white
 trustedFormWidget.submitButtonTitle = "Ok"
+trustedFormWidget.submitButtonFont = UIFont.systemFont(ofSize: 16.0, weight: .bold
+trustedFormWidget.submitButtonCornerRadius = 8.0
+trustedFormWidget.submitButtonHeight = 44.0
+trustedFormWidget.consentTextFont = UIFont.systemFont(ofSize: 10.0)
+trustedFormWidget.consentTextPosition = TrustedFormView.ConsentPosition.bottom
+trustedFormWidget.isConsentBorderVisible = false
 ```
 
 ## Limitations
