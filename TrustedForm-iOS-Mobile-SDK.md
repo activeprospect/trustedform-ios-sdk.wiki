@@ -8,7 +8,7 @@ Minimal iOS SDK: 11.0
 2. Add those lines at the top of your Podfile:
 ```
 source 'https://cdn.cocoapods.org/'
-source 'https://github.com/activeprospect/trustedform-ios-specs.git'
+source 'https://github.com/activeprospect/trustedform-ios-sdk.git'
 ```
 3. Add TrustedForm pod to your target:
 ```
@@ -17,7 +17,7 @@ pod 'TrustedForm'
 Your Podfile may look like this for example:
 ```
 source 'https://cdn.cocoapods.org/'
-source 'https://github.com/activeprospect/trustedform-ios-specs.git'
+source 'https://github.com/activeprospect/trustedform-ios-sdk.git'
 
 platform :ios, '11.0'
 use_frameworks!
