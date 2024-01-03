@@ -1,76 +1,57 @@
 ---
 
-# Quick start guide
+# Quick Start Guide
 
-Minimal iOS SDK: 11.0
+**Minimum iOS SDK**: 11.0
 
-1. Install cocoapods (https://guides.cocoapods.org/using/getting-started.html).
-2. Add those lines at the top of your Podfile:
-```
-source 'https://cdn.cocoapods.org/'
-source 'https://github.com/activeprospect/trustedform-ios-sdk.git'
-```
-3. Add TrustedForm pod to your target:
-```
-pod 'TrustedForm'
-```
-Your Podfile may look like this for example:
-```
-source 'https://cdn.cocoapods.org/'
-source 'https://github.com/activeprospect/trustedform-ios-sdk.git'
+## Using Swift Package Manager for Integration
 
-platform :ios, '11.0'
-use_frameworks!
+1. **Add Package Dependency**:
+   - Open your Xcode project.
+   - Navigate to `File` > `Swift Packages` > `Add Package Dependency`.
+   - Enter the package URL: `https://github.com/activeprospect/trustedform-ios-sdk.git`.
+   - Follow the prompts to add this package to your project target.
 
-target 'TrustedFormDemo' do
-  pod 'TrustedForm'
-end
-```
-4. Run `pod repo update`.
-5. Run `pod install`.
+2. **SDK Initialization**:
+   Initialize the SDK using the `.configure(appId:accessToken:)` method, ideally in your app's `AppDelegate.application(_:didFinishLaunchingWithOptions:)`:
+   ```swift
+   TrustedForm.default.configure(appId: "com.activeprospect.app", accessToken: "your TrustedForm token goes here")
+   ```
 
-6. SDK has to be initialized using `.configure(appId:accessToken:)` method, preferably in the app's `AppDelegate.application(_:didFinishLaunchingWithOptions:)` method.
-```
-TrustedForm.default.configure(appId: "com.activeprospect.app", accessToken: "your TrustedForm token goes here")
-```
+3. **Certificate Creation**:
+   - Import the TrustedForm module:
+     ```swift
+     import TrustedForm
+     ```
+   - Request a certificate:
+     ```swift
+     TrustedForm.default.createCertificate(consentText: "Your consent text here...") { [weak self] (result) in
+         switch result {
+         case let .success(certificate):
+             self?.certificate = certificate
+         case .failure(_):
+             break
+         }
+     }
+     ```
 
-7. Create a certificate on the first step of your form, you'll need it for all SDK methods and `TrustedFormView`:
+4. **Add `TrustedFormView` to Your Form**:
+   - Include `TrustedFormView` in your form, either programmatically or in the storyboard/xib.
+   - Initialize `TrustedFormView` with the certificate:
+     ```swift
+     self?.trustedFormView.initialize(with: certificate)
+     ```
+   - The `TrustedFormView` will display the provided consent text.
 
-7.1. Import TrustedForm module:
-```
-import TrustedForm
-```
+5. **Basic Usage**:
+   Follow the steps mentioned above for integrating the SDK, creating a certificate, and setting up `TrustedFormView`.
 
-7.2. Send the certificate request, e. g.:
+## Specifying Sensitive Fields
 
-```
-TrustedForm.default.createCertificate(consentText: "Your consent text here...") { [weak self] (result) in
-            switch result {
-            case let .success(certificate):
-                self?.certificate = certificate
-            case .failure(_):
-                break
-            }
-        }
-``` 
-
-8. Add `TrustedFormView` to the last step of your form, either by code or in the storyboard/xib by setting `Custom Class`:
-![image.png](https://user-images.githubusercontent.com/79461692/109548668-391cb880-7acd-11eb-88a6-7ad3aa0d40d0.png)
-9. Initialize `TrustedFormView` with the certificate:
-```
-self?.trustedFormView.initialize(with: certificate)
-```
-After successful initialization `TrustedFormView` will display "consent text" you provided when creating the certificate.
-
-10. That's it for the basic usage!
-
-## Specifying sensitive fields
-If a field in the form may contain sensitive data, you can use `isSensitive` extension for `UIView` provided by the library. It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK.
-
-Example usage:
-```
-emailTextField.isSensitive = false
-```
+- Mark sensitive data fields in your form using the `isSensitive` extension for `UIView`.  It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK:
+  ```swift
+  emailTextField.isSensitive = false
+  ```
 
 ---
 
@@ -170,13 +151,14 @@ class DemoViewController: UIViewController {
     }
 
     private func formSubmitted() {
-        if let certificate = self.certificate {
+        if let certificate = this.certificate {
             TrustedForm.default.stopTracking(for: certificate)
         }
     }
 }
 
 ```
+
 ---
 
 # TrustedForm.default Singleton
