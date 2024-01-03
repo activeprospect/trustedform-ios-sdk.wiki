@@ -21,7 +21,7 @@
 3. **Certificate Creation**:
    - Import the TrustedForm module:
      ```swift
-     import TrustedForm
+     import TrustedFormSwift
      ```
    - Request a certificate:
      ```swift
