@@ -46,6 +46,9 @@
 5. **Basic Usage**:
    Follow the steps mentioned above for integrating the SDK, creating a certificate, and setting up `TrustedFormView`.
 
+6. **Debug Logging:
+   Turn verbose logging on to help troubleshoot UI issues. The following code will turn logging on: `TrustedForm.enableVerboseLogging`
+
 ## Specifying Sensitive Fields
 
 - Mark sensitive data fields in your form using the `isSensitive` extension for `UIView`.  It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK:
