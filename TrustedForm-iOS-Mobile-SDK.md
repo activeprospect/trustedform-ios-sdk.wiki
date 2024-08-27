@@ -47,7 +47,7 @@
    Follow the steps mentioned above for integrating the SDK, creating a certificate, and setting up `TrustedFormView`.
 
 6. **Debug Logging:
-   Turn verbose logging on to help troubleshoot UI issues. The following code will turn logging on: `TrustedForm.enableVerboseLogging`
+   Turn verbose logging on to help troubleshoot UI issues. The following code will turn logging on: `TrustedForm.enableVerboseLogging()`
 
 ## Specifying Sensitive Fields
 
