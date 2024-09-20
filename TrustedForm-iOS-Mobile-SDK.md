@@ -36,11 +36,43 @@
      ```
 
 4. **Add `TrustedFormView` to Your Form**:
+ - If you are using UIKit:
    - Include `TrustedFormView` in your form, either programmatically or in the storyboard/xib.
    - Initialize `TrustedFormView` with the certificate:
      ```swift
      self?.trustedFormView.initialize(with: certificate)
      ```
+   - The `TrustedFormView` will display the provided consent text.
+ - If you are using SwiftUI:
+   - Include `TrustedFormSwiftUIView` in your form
+   - Initialize `TrustedFormView` with the certificate:
+```
+import TrustedFormSwift
+import SwiftUI
+
+struct ContentView: View {
+    @State private var isFormHidden = false
+    @State private var certificate: Certificate?
+
+    var body: some View {
+        if let certificate = certificate {
+            TrustedFormSwiftUIView(
+                certificate: certificate,
+                onFormSubmit: {
+                    // Handle form submission
+                    print("Form Submitted")
+                },
+                customizations: TrustedFormViewCustomizations(
+                    consentBackgroundColor: .white,
+                    submitButtonColor: .blue,
+                    submitButtonTitle: "Submit"
+                ),
+                isHidden: $isFormHidden
+            )
+        }
+    }
+}
+```
    - The `TrustedFormView` will display the provided consent text.
 
 5. **Basic Usage**:
