@@ -1,267 +1,396 @@
----
+# TrustedForm iOS SDK Documentation
 
-# Quick Start Guide
+## Overview
 
-**Minimum iOS SDK**: 11.0
+TrustedForm iOS SDK provides functionality to track and verify user consent in iOS applications. It supports both UIKit and SwiftUI frameworks, offering seamless integration for form tracking and consent management.
 
-## Using Swift Package Manager for Integration
+## Installation
 
-1. **Add Package Dependency**:
-   - Open your Xcode project.
-   - Navigate to `File` > `Swift Packages` > `Add Package Dependency`.
-   - Enter the package URL: `https://github.com/activeprospect/trustedform-ios-sdk.git`.
-   - Follow the prompts to add this package to your project target.
+### Swift Package Manager
 
-2. **SDK Initialization**:
-   Initialize the SDK using the `.configure(appId:accessToken:)` method, ideally in your app's `AppDelegate.application(_:didFinishLaunchingWithOptions:)`:
-   ```swift
-   TrustedForm.default.configure(appId: "com.activeprospect.app", accessToken: "your TrustedForm token goes here")
-   ```
+Add a package by selecting `File` → `Add Packages…` in Xcode’s menu bar.
 
-3. **Certificate Creation**:
-   - Import the TrustedForm module:
-     ```swift
-     import TrustedFormSwift
-     ```
-   - Request a certificate:
-     ```swift
-     TrustedForm.default.createCertificate(consentText: "Your consent text here...") { [weak self] (result) in
-         switch result {
-         case let .success(certificate):
-             self?.certificate = certificate
-         case .failure(_):
-             break
-         }
-     }
-     ```
+Search for the Trustef Form SDK using the repo's URL:
 
-4. **Add `TrustedFormView` to Your Form**:
- - If you are using UIKit:
-   - Include `TrustedFormView` in your form, either programmatically or in the storyboard/xib.
-   - Initialize `TrustedFormView` with the certificate:
-     ```swift
-     self?.trustedFormView.initialize(with: certificate)
-     ```
-   - The `TrustedFormView` will display the provided consent text.
- - If you are using SwiftUI:
-   - Include `TrustedFormSwiftUIView` in your form
-   - Initialize `TrustedFormView` with the certificate:
+```console
+https://github.com/activeprospect/trustedform-ios
 ```
-import TrustedFormSwift
-import SwiftUI
 
-struct ContentView: View {
-    @State private var isFormHidden = false
-    @State private var certificate: Certificate?
+Next, set the **Dependency Rule** to be `Up to Next Major Version`.
+
+Then, select **Add Package**.
+
+
+## Basic Setup
+
+### 1. Initialize the SDK
+
+#### Swift UI
+
+```swift
+import SwiftUI
+import TrustedFormSwift
+
+@main
+struct SwiftUIDemoApp: App {
+    init() {
+        configureTrustedFormSDK()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            AppContent()
+        }
+    }
+}
+
+extension SwiftUIDemoApp {
+    private func configureTrustedFormSDK() {
+        // Configure the SDK
+        TrustedForm.default.configure(
+            appId: "YOUR_APP_ID",
+            accessToken: "YOUR_ACCESS_TOKEN"
+        )
+
+	// Optional: Enable verbose logging for development
+	#if DEBUG
+	    TrustedForm.enableVerboseLogging()
+	#endif
+    }
+}
+```
+
+#### UIKit
+```swift
+import UIKit
+import TrustedFormSwift
+
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Configure the SDK
+        TrustedForm.default.configure(
+            appId: "YOUR_APP_ID",
+            accessToken: "YOUR_ACCESS_TOKEN"
+        )
+
+        // Optional: Enable verbose logging for development
+        #if DEBUG
+        	TrustedForm.enableVerboseLogging()
+        #endif
+
+        return true
+    }
+}
+```
+
+### 2. Create and Track Certificates
+
+#### SwiftUI
+
+```swift
+import SwiftUI
+import TrustedForm
+
+struct AppContent: View {
+    private var certificate: Certificate? = nil
 
     var body: some View {
-        if let certificate = certificate {
-            TrustedFormSwiftUIView(
-                certificate: certificate,
-                onFormSubmit: {
-                    // Handle form submission
-                    print("Form Submitted")
-                },
-                customizations: TrustedFormViewCustomizations(
-                    consentBackgroundColor: .white,
-                    submitButtonColor: .blue,
-                    submitButtonTitle: "Submit"
-                ),
-                isHidden: $isFormHidden
-            )
+	Text("Hello World!")
+	.onAppear {
+	    guard certificate == nil else { return }
+
+	    Task {
+		await setupTracking()
+	    }
+	}
+    }
+
+    private func setupTracking() async {
+	do {
+	    // Create a certificate
+	    let certificate = try await TrustedForm.default.createCertificate()
+
+	    // Start tracking
+	    TrustedForm.default.startTracking(for: certificate)
+
+	    self.certificate = certificate
+
+	} catch {
+	    print("Failed to create certificate: \(error.localizedDescription)")
+	}
+    }
+
+    private func cleanup() {
+	// Stop tracking when form is submitted or view disappears
+	if let certificate = certificate {
+	TrustedForm.default.stopTracking(for: certificate)
+	}
+    }
+}
+```
+
+```swift
+import UIKit
+import TrustedForm
+
+class ViewController: UIViewController {
+    private var certificate: Certificate? = nil
+
+    override func viewDidLoad() {
+	super.viewDidLoad()
+	Task {
+	    await setupTracking()
+	}
+    }
+
+    private func setupTracking() async {
+	do {
+ 	    // Create a certificate
+	    let certificate = try await TrustedForm.default.createCertificate()
+
+	    // Start tracking
+	    TrustedForm.default.startTracking(for: certificate)
+
+	    self.certificate = certificate
+
+	} catch {
+	    print("Failed to create certificate: \(error.localizedDescription)")
+	}
+    }
+
+    private func cleanup() {
+	// Stop tracking when form is submitted or view disappears
+	if let certificate = certificate {
+	    TrustedForm.default.stopTracking(for: certificate)
+	}
+    }
+}
+
+```
+
+## SwiftUI Integration
+
+### Complete Form Example
+
+```swift
+import SwiftUI
+import TrustedFormSwift
+
+struct ConsentForm: View {
+    @State private var firstName = ""
+    @State private var lastName = ""
+    @State private var email = ""
+    @State private var agreeToTerms = false
+    @State private var certificate: Certificate?
+    let submissionId = UUID().uuidString
+
+    var body: some View {
+        Form {
+            TextField("First Name", text: $firstName)
+                .trustedFormRole(
+                    .consentTrackedText(
+                        submissionId: submissionId,
+                        label: "First Name"
+                    ),
+                    binding: $firstName
+                )
+
+            TextField("Last Name", text: $lastName)
+                .trustedFormRole(
+                    .consentTrackedText(
+                        submissionId: submissionId,
+                        label: "Last Name"
+                    ),
+                    binding: $lastName
+                )
+
+            TextField("Email", text: $email)
+                .trustedFormRole(
+                    .consentTrackedText(
+                        submissionId: submissionId,
+                        label: "Email"
+                    ),
+                    binding: $email
+                )
+
+            Toggle("I agree to terms", isOn: $agreeToTerms)
+                .trustedFormRole(
+                    .consentTrackedInput(
+                        submissionId: submissionId,
+                        label: "Terms Agreement"
+                    ),
+                    binding: $agreeToTerms
+                )
+
+            Button("Submit") {
+                // Handle form submission
+            }
+            .trustedFormRole(.submit(submissionId: submissionId))
+        }
+        .onAppear {
+            Task {
+                do {
+                    certificate = try await TrustedForm.default.createCertificate()
+                    if let certificate = certificate {
+                        TrustedForm.default.startTracking(for: certificate)
+                    }
+                } catch {
+                    print("Failed to create certificate: \(error)")
+                }
+            }
+        }
+        .onDisappear {
+            if let certificate = certificate {
+                TrustedForm.default.stopTracking(for: certificate)
+            }
         }
     }
 }
 ```
-   - The `TrustedFormView` will display the provided consent text.
 
-5. **Basic Usage**:
-   Follow the steps mentioned above for integrating the SDK, creating a certificate, and setting up `TrustedFormView`.
+## UIKit Integration
 
-6. **Debug Logging:
-   Turn verbose logging on to help troubleshoot UI issues. The following code will turn logging on: `TrustedForm.enableVerboseLogging()`
+### Complete Form Example
 
-## Specifying Sensitive Fields
+```swift
+import UIKit
+import TrustedFormSwift
 
-- Mark sensitive data fields in your form using the `isSensitive` extension for `UIView`.  It will notify the SDK to censor the content of the field on screenshots taken by the TrustedForm Mobile SDK:
-  ```swift
-  emailTextField.isSensitive = false
-  ```
+class ConsentFormViewController: UIViewController {
+    private var certificate: Certificate?
+    private let submissionId = UUID().uuidString
 
----
+    private lazy var firstNameField: UITextField = {
+        let field = UITextField()
+        field.placeholder = "First Name"
+        field.borderStyle = .roundedRect
+        field.tfElementRole = .consentTrackedText(
+            submissionId: submissionId,
+            label: "First Name"
+        )
+        return field
+    }()
 
-# TrustedFormView Class
+    private lazy var lastNameField: UITextField = {
+        let field = UITextField()
+        field.placeholder = "Last Name"
+        field.borderStyle = .roundedRect
+        field.tfElementRole = .consentTrackedText(
+            submissionId: submissionId,
+            label: "Last Name"
+        )
+        return field
+    }()
 
-The `TrustedFormView` class represents a self-contained view that can be included on a form in your app.
+    private lazy var emailField: UITextField = {
+        let field = UITextField()
+        field.placeholder = "Email"
+        field.borderStyle = .roundedRect
+        field.tfElementRole = .consentTrackedText(
+            submissionId: submissionId,
+            label: "Email"
+        )
+        return field
+    }()
 
-## TrustedFormView UI elements
+    private lazy var termsSwitch: UISwitch = {
+        let toggle = UISwitch()
+        toggle.tfElementRole = .consentTrackedInput(
+            submissionId: submissionId,
+            label: "Terms Agreement"
+        )
+        return toggle
+    }()
 
-When added to the form, `TrustedFormView` view will contain the following UI elements:
-* Consent language - the consent text displayed to the user viewing the form
-* Consent checkbox - used to capture active opt-in from the user
-* Submit button - used to submit the form
-* TrustedForm icon - displays a tooltip with additional information about TrustedForm to the user
+    private lazy var submitButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Submit", for: .normal)
+        button.tfElementRole = .submit(submissionId: submissionId)
+        button.addTarget(self, action: #selector(submitTapped), for: .touchUpInside)
+        return button
+    }()
 
-## Taking screenshots with the TrustedFormView
-Once integrated with the form, `TrustedFormView` will automatically take screenshots of some of the user’s interactions with the form, and attach them to the `Certificate`.
-
-Screenshots are taken automatically:
-* When the TrustedForm certificate is created
-* When the user has ticked/unticked the consent checkbox
-* When the user has pressed the submit button
-
-## TrustedFormView Methods and Fields
-
-| Method/Field | Description |
-|--|--|
-| `initialize(with: Certificate)` | `initialize` is used to assign a certificate object to `TrustedFormView`. Consent text that is shown on widget is taken from this `Certificate`. |
-| `isCheckboxOn: Bool` | Current state of the checkbox (checked/unchecked). Read only. |
-| `isCheckboxRequired: Bool` | `isCheckboxRequired` can be used to display/hide the optional consent checkbox. The consent checkbox embedded in the `TrustedFormView` is visible by default. When the checkbox is visible, `Submit` button will appear in a disabled state, and the user will not be able to submit the form until they opt in by ticking the consent checkbox. If explicit opt-in is not required from the user, you can hide the consent checkbox and prevent it from blocking the `Submit` button by setting `isCheckboxRequired` to `false`. |
-| `isSubmitEnabled: Bool` | `isSubmitEnabled` can be used by app developers to disable the `Submit` button, e. g. when a form is not filled with valid values yet. |
-| `delegate: TrustedFormViewDelegate` | A delegate with one method: `submitTapped` - used to observe `Submit` button's `tap` event. |
-
-# TrustedFormView Events
-
-The SDK automatically records the following interactions with the TrustedFormView (and adds them to the `Certificate`):
-
-| Event | Description |
-|--|--|
-| opt-in | Recorded every time the consent checkbox is checked. |
-| opt-out | Recorded every time the consent checkbox is unchecked. |
-| form-submitted | Recorded when the form is submitted. |
-
----
-
-# Automatic tracking of form interaction
-
-TrustedForm Mobile SDK tracks user activity on a selected form. We identify following user actions:
-
-| User Action | Parameters Logged |
-|--|--|
-| [tap](#trustedform.tap)| `x` position, `y` position, tapped controls `id` |
-| [focus](#trustedform.focus)| focused controls `id`|
-| [input changed](#trustedform.input-changed) | `id` of the control, new `value` |
-
-### trustedform.tap
-
-After user taps on an interactive view, e.g. a button - an event is sent with view's `id` and touch `x,y` position on screen.
-
-### trustedform.focus
-
-After focus is switched to a different control, an event is sent with view's `id`.
-
-### trustedform.input-changed
-
-When user edits control's content, e.g. text field input - an event is sent with control's `id` and the new value.
-
-## Additional events
-| Event | Details |
-|--|--|
-| `Consent visible` | recorded when consent language becomes visible to the user |
-| `Consent hidden` | recorded when consent language disappears from the users view |
-
-## Configuring TrustedForm events tracking
-To enable tracking you'll need to specify a `Certificate` that the events should be tracked for. We've provided the `startTracking` method for this purpose. `startTracking` is meant to be invoked when a form is presented to the user. To disable tracking `stopTracking` method should be invoked, usually after user's interaction with the form is finished and it's no longer visible.
-
-Here's an example of basic tracking setup:
-
-```
-class DemoViewController: UIViewController {
-    
-    private var certificate: Certificate? = nil
-    
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        TrustedForm.default.createCertificate(consentText: "consent text...") { [weak self] (result) in
-            switch result {
-            case let .success(certificate):
-                self?.certificate = certificate
-                
-                TrustedForm.default.startTracking(for: certificate)
-            case .failure(_):
-                break
+        setupUI()
+        setupTracking()
+    }
+
+    private func setupUI() {
+        // Add and layout subviews
+        // (Layout constraints omitted for brevity)
+    }
+
+    private func setupTracking() {
+        Task {
+            do {
+                certificate = try await TrustedForm.default.createCertificate()
+                if let certificate = certificate {
+                    TrustedForm.default.startTracking(for: certificate)
+                }
+            } catch {
+                print("Failed to create certificate: \(error)")
             }
         }
     }
 
-    private func formSubmitted() {
-        if let certificate = this.certificate {
+    @objc private func submitTapped() {
+        // Handle form submission
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if let certificate = certificate {
             TrustedForm.default.stopTracking(for: certificate)
         }
     }
 }
-
 ```
 
----
+Element Roles
+- `.submit`: For submit buttons, form submission controls
+- `.consentLanguage`: For consent text display (the actual terms/language being shown)
+- `.consentLanguageInput`: For checkboxes/toggles that indicate acceptance of the corresponding consent language
+- `.consentOptedAdvertiserName`: For advertiser name labels that correspond to opt-in controls
+- `.consentOptedAdvertiserInput`: For advertiser opt-in controls (checkboxes/toggles)
+- `.consentTrackedField`: For form field labels that need tracking
+- `.consentTrackedInput`: For toggles and checkboxes that correspond to tracked fields
+- `.consentTrackedText`: For text input fields (e.g., name, email, phone number)
 
-# TrustedForm.default Singleton
+Note: Elements with matching indices (e.g., .consentLanguage and .consentLanguageInput) work together as pairs for proper tracking.
 
-| Method | Description |
-|--|--|
-| configure(appId:) | Initialization method for the SDK, we recommend to invoke it in `application(_, didFinishLaunchingWithOptions:)` method of `AppDelegate`. |
-| createCertificate(consentText:) | Initialize a new, empty `Certificate` -   it's required for all other methods of the SDK. |
-| addScreenshot(to:)| Take a screenshot of the user's viewport and attach it to a `Certificate`. Screenshots will be removed from the user’s device after they have been sent over the API. |
+## Sensitive Data Handling
 
-# TrustedFormView Customization 
-
-Several customization options are available for TrustedFormView to allow developers to adjust it's look to the color scheme of their apps.
-
-## TrustedFormView Anatomy
-
-![TrustedFormWidgetAnatomy](https://user-images.githubusercontent.com/79461692/138515117-f1376bd2-3408-4545-afdf-5fd062be677b.png)
-
-1. Consent Background
-2. Consent Checkbox
-3. Consent Text
-5. Submit Button
-6. Submit Button Text
-
-## Customizable properties
-
-| Property | Description |
-|--|--|
-| `consentBackgroundColor` | Changes the color of consent background (1) |
-| `consentTextColor` | Changes the color of consent text (3) |
-| `consentBorderColor` | Changes the color of the border around consent text (1) |
-| `submitButtonColor` | Changes the background color of the main button (4) |
-| `submitButtonDisabledColor` | Changes the color for main button's disabled state (4) |
-| `submitButtonTitleColor` | Changes the color of main button's text (5) |
-| `submitButtonTitle` | Changes main button's label (5) |
-| `submitButtonFont` | Changes the font of main button's label (5) |
-| `submitButtonCornerRadius` | Changes the corner radius of main button (4) |
-| `submitButtonHeight` | Changes the height of main button (4) |
-| `consentTextFont` | Changes the font of consent text (3) |
-| `consentTextPosition` | Changes the position of Consent view (1) in relation to Submit Button (4). |
-| `isConsentBorderVisible` | Changes the visibility of Consent view (1) border. |
-
-## Example
-Below you can find an example of fully customized widget:
-
-```         
-trustedFormWidget.consentBackgroundColor = UIColor.white
-trustedFormWidget.consentTextColor = UIColor.black
-trustedFormWidget.consentBorderColor = UIColor.black
-trustedFormWidget.submitButtonColor = UIColor.black
-trustedFormWidget.submitButtonDisabledColor = UIColor.green
-trustedFormWidget.submitButtonTitleColor = UIColor.white
-trustedFormWidget.submitButtonTitle = "Ok"
-trustedFormWidget.submitButtonFont = UIFont.systemFont(ofSize: 16.0, weight: .bold
-trustedFormWidget.submitButtonCornerRadius = 8.0
-trustedFormWidget.submitButtonHeight = 44.0
-trustedFormWidget.consentTextFont = UIFont.systemFont(ofSize: 10.0)
-trustedFormWidget.consentTextPosition = TrustedFormView.ConsentPosition.bottom
-trustedFormWidget.isConsentBorderVisible = false
+### SwiftUI
+```swift
+TextField("SSN", text: $ssn)
+    .trustedFormRole(
+        .consentTrackedText(
+            submissionId: submissionId,
+            label: "SSN"
+        ),
+        binding: $ssn
+    )
+    .sensitive()
 ```
 
-## Limitations
-In order to prevent un-readable text and low contrast color compositions library tries to sanitize provided custom colors by calculating contrast difference between them. They are checked within two separate groups:
-1. Consent text color and consent background color
-2. "Submit" button text color and "Submit" button background color
+### UIKit
+```swift
+let ssnField = UITextField()
+ssnField.placeholder = "SSN"
+ssnField.tfElementRole = .consentTrackedText(
+    submissionId: submissionId,
+    label: "SSN"
+)
+ssnField.isSensitive = true
+```
 
-Contrast ratio greater than <b>4.0</b> is required. If it's lower than that widget falls back to default colors.
-You can check contrast ratio between two colors using this page: https://contrast-ratio.com.
+## Best Practices
 
----
-
+1. Always start tracking before displaying forms
+2. Stop tracking when forms are submitted or dismissed
+3. Use appropriate element roles for different form components
+4. Mark sensitive fields appropriately
+5. Maintain unique submission IDs for different forms
+6. Handle errors gracefully
+7. Clean up resources when forms are dismissed
