@@ -10,7 +10,7 @@ TrustedForm iOS SDK provides functionality to track and verify user consent in i
 
 Add a package by selecting `File` → `Add Packages…` in Xcode’s menu bar.
 
-Search for the Trustef Form SDK using the repo's URL:
+Search for the Trusted Form SDK using the repo's URL:
 
 ```console
 https://github.com/activeprospect/trustedform-ios
