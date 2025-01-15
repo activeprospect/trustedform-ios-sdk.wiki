@@ -2,7 +2,11 @@
 
 ## Overview
 
-TrustedForm iOS SDK provides functionality to track and verify user consent in iOS applications. It supports both UIKit and SwiftUI frameworks, offering seamless integration for form tracking and consent management.
+The TrustedForm Certify Mobile SDK is designed to provide documentation of lead generation events that can be used to show evidence of prior express written consent given by consumers who desire to receive marketing communications. Following the instructions below will create a TrustedForm certificate that can be retained for your own records and/or distributed lead buyers. The example code provided is a template to help you get started. It should be adapted to align with the specific requirements for your business and setup of your mobile application.
+
+The iOS version supports both UIKit and SwiftUI frameworks, offering seamless integration for lead publishers to certify leads generated from their mobile applications.
+
+After you have created certificates, use TrustedForm Retain to access and store it in your ActiveProspect account.
 
 ## Installation
 
@@ -21,7 +25,7 @@ Next, set the **Dependency Rule** to be `Up to Next Major Version`.
 Then, select **Add Package**.
 
 
-## Basic Setup
+## Implementation
 
 ### 1. Initialize the SDK
 
@@ -129,6 +133,7 @@ struct AppContent: View {
 }
 ```
 
+#### UIKit
 ```swift
 import UIKit
 import TrustedForm
@@ -168,15 +173,16 @@ class ViewController: UIViewController {
 
 ```
 
-## SwiftUI Integration
+### 3. Add consent tags using TF element roles
 
-### Complete Form Example
+#### SwiftUI
 
 ```swift
 import SwiftUI
 import TrustedFormSwift
 
 struct ConsentForm: View {
+    @Binding private var advertiserConsent: Bool
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var email = ""
@@ -187,7 +193,7 @@ struct ConsentForm: View {
     var body: some View {
         Form {
             TextField("First Name", text: $firstName)
-                .trustedFormRole(
+                .tfElementRole(
                     .consentTrackedText(
                         submissionId: submissionId,
                         label: "First Name"
@@ -196,7 +202,7 @@ struct ConsentForm: View {
                 )
 
             TextField("Last Name", text: $lastName)
-                .trustedFormRole(
+                .tfElementRole(
                     .consentTrackedText(
                         submissionId: submissionId,
                         label: "Last Name"
@@ -205,7 +211,7 @@ struct ConsentForm: View {
                 )
 
             TextField("Email", text: $email)
-                .trustedFormRole(
+                .tfElementRole(
                     .consentTrackedText(
                         submissionId: submissionId,
                         label: "Email"
@@ -213,8 +219,26 @@ struct ConsentForm: View {
                     binding: $email
                 )
 
+	    Toggle(isOn: $advertiserConsent) {
+		Text("I want to receive email updates")
+		    .tfElementRole(
+		        .consentOptedAdvertiserName(
+			    submissionId: submissionId,
+			    index: 0 //Index matches the corresponding consentOptedAdvertiserInput
+			)
+		    )
+	    }
+	        .tfElementRole(
+	            .consentOptedAdvertiserInput(
+		        submissionId: submissionId,
+		        label: "I want to receive email updates",
+		        index: 0 //Index matches the corresponding consentOptedAdvertiserName
+		    ),
+		    binding: $advertiserConsent
+	        )
+
             Toggle("I agree to terms", isOn: $agreeToTerms)
-                .trustedFormRole(
+                .tfElementRole(
                     .consentTrackedInput(
                         submissionId: submissionId,
                         label: "Terms Agreement"
@@ -225,7 +249,7 @@ struct ConsentForm: View {
             Button("Submit") {
                 // Handle form submission
             }
-            .trustedFormRole(.submit(submissionId: submissionId))
+            .tfElementRole(.submit(submissionId: submissionId))
         }
         .onAppear {
             Task {
@@ -248,9 +272,7 @@ struct ConsentForm: View {
 }
 ```
 
-## UIKit Integration
-
-### Complete Form Example
+#### UIKit
 
 ```swift
 import UIKit
@@ -291,6 +313,26 @@ class ConsentFormViewController: UIViewController {
             label: "Email"
         )
         return field
+    }()
+
+    private lazy var advertiserDescriptionLabel: UILabel = {
+    	let label = UILabel()
+	label.text = "Tap to receive email updates"
+	label.tfElementRole = .consentOptedAdvertiserName(
+            submissionId: submissionId,
+            index: 0 //Index matches the corresponding consentOptedAdvertiserInput
+        )
+	return label
+    }()
+
+    private lazy var advertiserButton: UIButton = {
+    	let button = UIButton()
+	button.tfElementRole = .consentOptedAdvertiserInput(
+            submissionId: submissionId,
+            label: "Advertiser B",
+            index: 0 //Index matches corresponding consentOptedAdvertiserName
+        )
+	return button
     }()
 
     private lazy var termsSwitch: UISwitch = {
@@ -347,24 +389,12 @@ class ConsentFormViewController: UIViewController {
 }
 ```
 
-Element Roles
-- `.submit`: For submit buttons, form submission controls
-- `.consentLanguage`: For consent text display (the actual terms/language being shown)
-- `.consentLanguageInput`: For checkboxes/toggles that indicate acceptance of the corresponding consent language
-- `.consentOptedAdvertiserName`: For advertiser name labels that correspond to opt-in controls
-- `.consentOptedAdvertiserInput`: For advertiser opt-in controls (checkboxes/toggles)
-- `.consentTrackedField`: For form field labels that need tracking
-- `.consentTrackedInput`: For toggles and checkboxes that correspond to tracked fields
-- `.consentTrackedText`: For text input fields (e.g., name, email, phone number)
+### 4. Mark sensitive fields
 
-Note: Elements with matching indices (e.g., .consentLanguage and .consentLanguageInput) work together as pairs for proper tracking.
-
-## Sensitive Data Handling
-
-### SwiftUI
+#### SwiftUI
 ```swift
 TextField("SSN", text: $ssn)
-    .trustedFormRole(
+    .tfElementRole(
         .consentTrackedText(
             submissionId: submissionId,
             label: "SSN"
@@ -374,7 +404,7 @@ TextField("SSN", text: $ssn)
     .sensitive()
 ```
 
-### UIKit
+#### UIKit
 ```swift
 let ssnField = UITextField()
 ssnField.placeholder = "SSN"
@@ -383,6 +413,12 @@ ssnField.tfElementRole = .consentTrackedText(
     label: "SSN"
 )
 ssnField.isSensitive = true
+```
+
+### 5. Stop tracking when forms are submitted or dismissed
+
+```swift
+TrustedForm.default.stopTracking(for: certificate)
 ```
 
 ## Best Practices
