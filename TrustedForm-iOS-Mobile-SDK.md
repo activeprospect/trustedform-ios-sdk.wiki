@@ -17,7 +17,7 @@ Add a package by selecting `File` → `Add Packages…` in Xcode’s menu bar.
 Search for the Trusted Form SDK using the repo's URL:
 
 ```console
-https://github.com/activeprospect/trustedform-ios
+https://github.com/activeprospect/trustedform-ios-sdk
 ```
 
 Next, set the **Dependency Rule** to be `Up to Next Major Version`.
